@@ -1,0 +1,31 @@
+; appstorflt.inf - DiskDrive class upper filter
+
+[Version]
+Signature   = "$Windows NT$"
+Class       = DiskDrive
+ClassGuid   = {4d36e967-e325-11ce-bfc1-08002be10318}
+Provider    = %Provider%
+DriverVer   = 11/20/2025,1.0.0.0
+CatalogFile = appstorflt.cat
+PnpLockdown = 1
+
+[DestinationDirs]
+DefaultDestDir = 12
+
+[DefaultInstall.NTamd64]
+CopyFiles = @appstorflt.sys
+
+[DefaultInstall.NTamd64.Services]
+AddService = appstorflt,, appstorflt_Service_Inst
+
+[appstorflt_Service_Inst]
+DisplayName   = %ServiceDesc%
+ServiceType   = 1 ; SERVICE_KERNEL_DRIVER
+StartType     = 3 ; SERVICE_DEMAND_START
+ErrorControl  = 1 ; SERVICE_ERROR_NORMAL
+ServiceBinary = %12%\appstorflt.sys
+LoadOrderGroup = Base
+
+[Strings]
+Provider    = "ojb"
+ServiceDesc = "Storage Filter"
