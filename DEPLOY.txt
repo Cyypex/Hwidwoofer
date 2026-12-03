@@ -1,0 +1,56 @@
+Spoofer.exe — single-file HWID rotator
+=======================================
+
+WHAT IT IS
+  One .exe. Embeds the kernel storage filter + a self-signed code-signing cert.
+  No install, no dependencies, no runtime download.
+
+HOW TO USE (target machine)
+  1. Copy Spoofer.exe anywhere on the target.
+  2. Double-click (UAC prompt → Yes).
+  3. Click "Panic Mode" → Confirm.
+     The exe writes a backup to C:\ProgramData\appstorflt\backups\, imports the
+     embedded cert into LocalMachine\Root + TrustedPublisher, enables
+     testsigning, creates the "appstorflt" service, and (on first run) asks for
+     a reboot.
+  4. First run only: reboot the target. On the next login, Spoofer.exe
+     re-launches silently via HKLM\...\RunOnce (the exe was staged to
+     C:\ProgramData\appstorflt\Spoofer.exe), runs backup → load → spoof →
+     clean, then uninstalls itself (strips service, driver file, cert).
+  5. Future runs on the same target skip the reboot: everything is already
+     trusted and testsigning is on.
+
+WHAT IT CHANGES
+  MachineGuid, SQMClient MachineId, HwProfile GUID, ComputerName, SMBIOS
+  System/Baseboard serials + UUID (both registry mirrors AND physical RAM via
+  the KM driver), Windows ProductId + BuildGUID + InstallDate, SUS Client ID,
+  NIC + Bluetooth MACs (all enumerated adapters), Wi-Fi RandomMacState, EDID
+  monitor serial bytes, 70+ USB ContainerIDs, GPU ChipType descriptors, disk
+  serial IOCTL spoof (via driver filter).  Volume C: boot-sector serial
+  rewrite is attempted only offline (requires WinPE).
+
+WHAT IT SKIPS
+  GetSystemFirmwareTable('RSMB') queries. Windows caches SMBIOS from boot in
+  mssmbios.sys. Our physical patch lands correctly but downstream readers that
+  hit the Windows API see the cached real values. To defeat API-level readers
+  you need a UEFI DXE patch (see Advanced UEFI tab) or a hypervisor (see
+  Hypervisor tab).
+
+RESTORE
+  Spoofer.exe → Backup/Restore → latest. Reads the JSON from
+  C:\ProgramData\appstorflt\backups\.  Backups survive exe deletion.
+
+MANUAL CLEANUP
+  If /auto didn't complete (interrupted reboot etc), clean up with:
+    sc delete appstorflt
+    del %SystemRoot%\System32\drivers\appstorflt.sys
+    certutil -delstore Root "App Storage Filter"
+    certutil -delstore TrustedPublisher "App Storage Filter"
+    reg delete HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce /v AppStorFltResume /f
+    rd /s /q %ProgramData%\appstorflt
+
+LIMITS
+  - Windows 10/11 x64 only.
+  - Requires administrator.
+  - Touches kernel: run in a context where testsigning is acceptable.
+  - Not signed with a trusted CA. Target must allow test-signed drivers.

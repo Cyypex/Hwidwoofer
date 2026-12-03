@@ -1,0 +1,19 @@
+#include "resource.h"
+#include <winres.h>
+
+LANGUAGE 9, 1
+
+#ifndef CREATEPROCESS_MANIFEST_RESOURCE_ID
+#define CREATEPROCESS_MANIFEST_RESOURCE_ID 1
+#endif
+#ifndef RT_MANIFEST
+#define RT_MANIFEST 24
+#endif
+
+CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "app.manifest"
+
+#define IDR_DRIVER_SYS 1001
+#define IDR_DRIVER_CER 1002
+
+IDR_DRIVER_SYS RCDATA "Driver\\appstorflt\\appstorflt.sys"
+IDR_DRIVER_CER RCDATA "Driver\\appstorflt\\appstorflt.cer"
